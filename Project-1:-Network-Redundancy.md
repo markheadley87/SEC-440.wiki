@@ -219,3 +219,52 @@ sudo nano /var/www/html/index.html
 
 ![image](https://github.com/user-attachments/assets/d64735d4-cc6d-400d-a87a-cc263c289f9f)
 
+### Portforwarding the webserver to WAN
+
+- Using the VYOS configuration commands below, it shouldn't take much to portforward the webserver to be able to access it from my WAN firewall address (10.0.17.112)
+
+```
+set nat destination rule 30 description 'HTTP webserver forwarding'
+set nat destination rule 30 inbound-interface 'eth0'
+set nat destination rule 30 destination address '10.0.17.112'
+set nat destination rule 30 destination port '80'
+set nat destination rule 30 translation address '10.0.5.100'
+set nat destination rule 30 translation port '80'
+set nat destination rule 30 protocol tcp
+commit
+save
+```
+- Then we also add firewall rules to allow the traffic through:
+```
+set firewall name WAN_IN rule 30 action 'accept'
+set firewall name WAN_IN rule 30 description 'Allow HTTP traffic'
+set firewall name WAN_IN rule 30 destination port '80'
+set firewall name WAN_IN rule 30 protocol 'tcp'
+commit
+save
+```
+### Portforwarding SSH to webserver
+
+- This follows the same structure as the HTTP port
+```
+set nat destination rule 31 description 'SSH forwarding to webserver'
+set nat destination rule 31 inbound-interface 'eth0'
+set nat destination rule 31 destination address '10.0.17.112'
+set nat destination rule 31 destination port '22'
+set nat destination rule 31 translation address '10.0.5.100'
+set nat destination rule 31 translation port '22'
+set nat destination rule 31 protocol tcp
+commit
+save
+```
+- And then the firewall rules again:
+```
+set firewall name WAN_IN rule 31 action 'accept'
+set firewall name WAN_IN rule 31 description 'Allow SSH traffic'
+set firewall name WAN_IN rule 31 destination port '22'
+set firewall name WAN_IN rule 31 protocol 'tcp'
+commit
+save
+```
+
+
