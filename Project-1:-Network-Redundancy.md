@@ -80,4 +80,13 @@ set system name-server '10.0.17.2'
 
 ### Setting up Xubuntu-WAN and Xubuntu-LAN
 
-- Setting up our Xubuntu boxes are a lot more user friendly than the VYOS vm's
+- Setting up our Xubuntu boxes are a lot more user friendly than the VYOS vm's. On the xubuntu-wan VM, open a terminal window and fill it out like this:
+
+![image](https://github.com/user-attachments/assets/1b1628bd-19fc-4c2d-b659-73083dc398ce)
+
+- Exit that menu, and turn off and on the interface.
+- For the xubuntu-lan box, setup your nmtui to look like this:
+
+![image](https://github.com/user-attachments/assets/6ab89bde-9462-4b2c-b777-7031058c8b17)
+
+- The Gateway and DNS server setup will only work given you've setup vrrp correctly (which if you've followed the commands I've listed should be correct.)
