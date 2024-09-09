@@ -93,7 +93,7 @@ set system name-server '10.0.17.2'
 
 ### Setting up MFA for SSH on the webserver
 
-- Setting up MFA while SE Linux is slightly difficult if you don't prep the VM properly. This can be done by logging into the box, and creating a sudo user. Mine will be called "mark" as thats my name. In addition to this, once the user is created, while on the webserver VM, run the command ```ssh mark@localhost``` to create the .ssh file in mark's home directory. This is important and we will need this later. We will be mainly following commands from [this](https://www.digitalocean.com/community/tutorials/how-to-set-up-multi-factor-authentication-for-ssh-on-centos-8) tutorial, but doing slight modifications for our own purposes.
+- Setting up MFA while SE Linux is slightly difficult if you don't prep the VM properly. This can be done by logging into the box, and creating a sudo user. Mine will be called "mark" as thats my name. In addition to this, once the user is created, while on the webserver VM, run the command ```ssh mark@localhost``` to create the .ssh file in mark's home directory. This is important and we will need this later. We will be mainly following commands from [this](https://www.digitalocean.com/community/tutorials/how-to-set-up-multi-factor-authentication-for-ssh-on-centos-8) tutorial, but doing slight modifications for our own purposes. (These steps like sshing to my localhost user and making sure a non root user was created were the reasons why this part of the lab worked, not doing some of these steps made it incredibly difficult if not impossible given SE Linux was enabled.) 
 
 - First we need to install the epel repositories, we can do that by running this command:
 
@@ -104,7 +104,7 @@ sudo yum install epel-release
 
 ![image](https://github.com/user-attachments/assets/d81ec410-099f-4572-9da8-4d29052c7bcd)
 
-- Then to create the QR code for scanning into an authenticator app, we install a dependency "qrencode" before installing google-authenticator
+- Then to create the QR code for scanning into an authenticator app, we install a dependency "qrencode" before installing google-authenticator (This allows us to not type a 22 char code string)
 - So we run these two commands
 
 ```
