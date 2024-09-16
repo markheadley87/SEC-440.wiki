@@ -30,4 +30,107 @@ set firewall name WAN_IN rule 31 description 'Allow SSH traffic'
 set firewall name WAN_IN rule 31 destination port '22'
 set firewall name WAN_IN rule 31 protocol 'tcp'
 ```
+- Here are the netplan configs for both HAProxy's, this is for HAProxy1
+```
+network:
+  version: 2
+  renderer: networkd
+  ethernets:
+    ens160:
+      dhcp4: false
+      addresses:
+        - 10.0.6.11/24
+      gateway4: 10.0.6.1
+      nameservers:
+        addresses:
+          - 10.0.6.1
+```
+- HAproxy2
+```
+network:
+  version: 2
+  renderer: networkd
+  ethernets:
+    ens160:
+      dhcp4: false
+      addresses:
+        - 10.0.6.12/24
+      gateway4: 10.0.6.1
+      nameservers:
+        addresses:
+          - 10.0.6.1
+```
+- Here is the HAProxy.cfg files for each server starting with HA1
+```
+frontend my_frontend
+  bind *:80
+  default_backend my_backend
 
+backend my_backend
+  balance roundrobin
+  server server1 10.0.5.100:80 check
+  server server2 10.0.5.101:80 check backup
+```
+- Server 2
+```
+frontend my_frontend
+  bind *:80
+  default_backend my_backend
+
+backend my_backend
+  balance roundrobin
+  server server1 10.0.5.100:80 check
+  server server2 10.0.5.101:80 check
+```
+- Here are the keepalive configs, starting with the first HAProxy server
+```
+vrrp_script chk_haproxy {
+    script "killall -0 haproxy"   # Check if HAProxy process is running
+    interval 2                    # Check every 2 seconds
+    weight 2                      # Weight to influence master election
+}
+
+vrrp_instance VI_1 {
+    state MASTER
+    interface ens160                 # Network interface to bind to
+    virtual_router_id 51
+    priority 101                  # Higher priority on the primary server
+    advert_int 1
+    authentication {
+        auth_type PASS
+        auth_pass YourPassword     # Set a strong authentication password
+    }
+    virtual_ipaddress {
+        10.0.6.10              # Your VIP address
+    }
+    track_script {
+        chk_haproxy
+    }
+}
+```
+- And for the 2nd server, the main change is the priority number
+```
+vrrp_script chk_haproxy {
+    script "killall -0 haproxy"   # Check if HAProxy process is running
+    interval 2                    # Check every 2 seconds
+    weight 2                      # Weight to influence master election
+}
+
+vrrp_instance VI_1 {
+    state MASTER
+    interface ens160                 # Network interface to bind to
+    virtual_router_id 51
+    priority 100                  # Higher priority on the primary server
+    advert_int 1
+    authentication {
+        auth_type PASS
+        auth_pass YourPassword     # Set a strong authentication password
+    }
+    virtual_ipaddress {
+        10.0.6.10              # Your VIP address
+    }
+    track_script {
+        chk_haproxy
+    }
+}
+```
