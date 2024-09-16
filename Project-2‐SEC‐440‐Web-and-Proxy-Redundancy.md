@@ -1,5 +1,7 @@
 ## VYOS Configuration Changes
 
+- Here is the main guide I followed: [GUIDE](https://sysadmins.co.za/achieving-high-availability-with-haproxy-and-keepalived-building-a-redundant-load-balancer/)
+
 ### Commands
 - Here are the commands I added to both VYOS firewalls
 - This top section mainly focuses about natting the main firewall eth0 interface to be able to display the webservers content through the HAProxy's virtual IP address. In addition to this, it is also focused on making it possible to ssh to the webserver through the Vyos wan IP address. 
